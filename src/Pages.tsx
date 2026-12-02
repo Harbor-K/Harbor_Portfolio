@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { CSS } from './portfolio'
 import { SiteHeader, VoiceAssistant } from './App'
 
@@ -22,13 +22,21 @@ import { SiteHeader, VoiceAssistant } from './App'
 //    last card sits on the right edge of the 1440 column; then it lets go. No scroll bar. Narrow screens, reduced
 //    motion, or a window wide enough to show all six: no pin, the row just sits there (swipeable on touch).
 //    v104 (Harbor): the tea card reads "My go-to tea? Always Yorkshire Tea."
-// 4. Topics (623:14946) — 224px top / 160px bottom: Human-centered, Observation, Clarity, Accessibility, Evidence-based,
-//    Iteration (40/48, -2%, 16px apart, centred). Pointing at one fades the others to #BDBDBA (Kinfolk
-//    CategoryList timing) and shows its 160×200 clip centred 24px above it.
-//    All six are Harbor's clips (320×400, muted, 2.5–7s): Observation (v106, the sky sketch); v115 Human-centered (at
-//    the laptop), Clarity (a blur that comes into focus, on pink), Accessibility (a wave hello); v116 Evidence-based
-//    and Iteration (a circle on white). Each starts from its first frame every time the word is pointed at and loops
-//    while it stays there; its first frame is the poster (also what reduced motion shows).
+// 4. How I work (Dec 2, Figma 1151:536 "How I work (hover list)") — 224px top / 160px bottom; the six words in one
+//    column, left-aligned 248px into the 1440 column (488px in the 1920 frame), 64/72, -2%, 32px apart. Pointing at a
+//    word keeps it #0F0F0F and fades the others to #BDBDBA.
+//    Hover (Harbor: "copy the interaction in tympanus.net/Tutorials/RapidImageHoverMenu exactly" — Codrops, Rapid Image
+//    Hover Menu, menuItem.js): each word's clip (256×320, Figma's hiw-reveal) sits behind the word and its centre
+//    follows the pointer, eased 8% a frame (lerp 0.08); the faster the pointer moves sideways, the more it tilts (up to
+//    60°, leaning into the move) and brightens (up to 4×), settling back as it slows. Pointing at a word slides the clip
+//    in from the side the pointer came from (the frame and the picture inside it move in opposite directions, 0.2s,
+//    sine out); leaving slides it out the other way. As in the demo, each word's hover area is its whole row, and the
+//    32px between words is split into the rows (16px above and below), so there is no gap that drops the hover.
+//    The words rise in one after another the first time the section comes into view (the demo's load animation: 1.2s,
+//    expo out, 0.06s apart). Not copied from the demo: its custom cursor, smooth scroll, counters and sub-lines.
+//    Clips: Harbor's six (320×400, muted, 2.5–7s), each from its first frame every time its word is pointed at.
+//    Touch screens: no clip (there is no pointer to follow). Reduced motion: no rise, and the clip (its poster) sits
+//    under the pointer without sliding, tilting or easing.
 // Then the site footer (index.tsx).
 //
 // Sections 1→2 (Kinfolk): the band sits pinned (position: sticky) behind the hero with its bottom on the bottom of
@@ -115,19 +123,23 @@ const AB_CSS = `
 .hb .abk-card .lb { color: #595959; }
 .hb .abk-card .tx { color: #0F0F0F; }
 
-/* ---- 4. Topics (Kinfolk CategoryList) ---- */
-.hb .abk-topics { padding: 224px 0 160px; }
-.hb .abk-tl { margin: 0 auto; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
-.hb .abk-tp { position: relative; margin: 0; font-family: ${SERIF}; font-size: 40px; font-weight: 400; line-height: 48px; letter-spacing: -0.02em;
-  white-space: nowrap; color: #0F0F0F; cursor: default; outline: none;
-  transition: color .5s cubic-bezier(.25,1,.5,1) .1s; }
-.hb .abk-tl.hov .abk-tp { color: #BDBDBA; }
-.hb .abk-tl.hov .abk-tp.on { color: #0F0F0F; transition-delay: 0s; }
-.hb .abk-tp img, .hb .abk-tp video { position: absolute; left: 50%; bottom: calc(100% + 24px); width: 160px; height: 200px; object-fit: cover;
-  transform: translateX(-50%); opacity: 0; pointer-events: none; display: block; background: #ECECEA; }
-.hb .abk-tp.on img, .hb .abk-tp.on video { opacity: 1; }
+/* ---- 4. How I work (Figma 1151:536; hover from Codrops' Rapid Image Hover Menu) ---- */
+.hb .abk-topics { padding: 208px 0 144px; overflow-x: clip; }
+.hb .hiw-list { margin: 0 auto; padding: 0 0 0 min(248px, 17.2%); list-style: none; display: flex; flex-direction: column; }
+.hb .hiw-item { position: relative; z-index: 1; margin: 0; padding: 16px 0; }
+.hb .hiw-text { display: block; width: max-content; overflow: hidden; }
+.hb .hiw-inner { display: block; font-family: ${SERIF}; font-size: 64px; font-weight: 400; line-height: 72px; letter-spacing: -0.02em;
+  white-space: nowrap; color: #0F0F0F; cursor: default; transition: transform 1.2s cubic-bezier(.16,1,.3,1) var(--d, 0s); }
+.hb .hiw-list.pre .hiw-inner { transform: translateY(100%); }
+.hb .hiw-list.hov .hiw-inner { color: #BDBDBA; }
+.hb .hiw-list.hov .hiw-item.on .hiw-inner { color: #0F0F0F; }
+.hb .hiw-reveal { position: absolute; z-index: -1; top: 0; left: 0; width: 256px; height: 320px; pointer-events: none; opacity: 0; }
+.hb .hiw-reveal-in, .hb .hiw-reveal-img { position: relative; width: 100%; height: 100%; }
+.hb .hiw-reveal-in { overflow: hidden; }
+.hb .hiw-reveal video { display: block; width: 100%; height: 100%; object-fit: cover; background: #ECECEA; }
 
 @media (max-width: 1100px) {
+  .hb .hiw-inner { font-size: 48px; line-height: 56px; }
   .hb .abk-caprow { flex-direction: column; align-items: flex-start; }
   .hb .abk-cap .ln { font-size: 24px; line-height: 32px; }
 }
@@ -146,8 +158,10 @@ const AB_CSS = `
   .hb .abk-life:not(.pinned) .abk-cards { margin-right: -16px; }
   .hb .abk-card { width: 240px; }
   .hb .abk-card img { width: 240px; height: 300px; }
-  .hb .abk-topics { padding: 160px 16px 96px; }
-  .hb .abk-tp { font-size: 28px; line-height: 36px; }
+  .hb .abk-topics { padding: 152px 0 88px; }
+  .hb .hiw-list { padding-left: 0; }
+  .hb .hiw-item { padding: 8px 0; }
+  .hb .hiw-inner { font-size: 36px; line-height: 44px; }
 }
 `
 
@@ -258,31 +272,145 @@ function LifeBeyondWork() {
   )
 }
 
-// a topic's clip: from its first frame each time the topic is pointed at, looping while it stays; paused otherwise
-function TopicClip({ src, poster, on }: { src: string; poster: string; on: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const v = ref.current
-    if (!v) return
-    if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) { v.currentTime = 0; v.play().catch(() => {}) }
-    else v.pause()
-  }, [on])
-  return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="auto" aria-hidden="true" />
+// How I work — the hover from Codrops' Rapid Image Hover Menu (menuItem.js / menu.js / utils.js), without GSAP
+const lerp = (a: number, b: number, n: number) => (1 - n) * a + n * b
+const clamp = (v: number, lo: number, hi: number) => (v <= lo ? lo : v >= hi ? hi : v)
+const mapRange = (x: number, a: number, b: number, c: number, d: number) => (x - a) * (d - c) / (b - a) + c
+const SINE_OUT = 'cubic-bezier(.61,1,.88,1)' // GSAP's Sine.easeOut
+const EASE_AMT = 0.08 // the demo's interpolation amount for every property
+
+type Prop = { previous: number; current: number }
+type Hov = {
+  mouse: { x: number; y: number }; cache: { x: number; y: number }; dir: { x: number; y: number }
+  active: number; first: boolean; raf: number
+  tx: Prop; ty: Prop; rotation: Prop; brightness: Prop
 }
 
 function Topics() {
+  const list = useRef<HTMLUListElement>(null)
+  const items = useRef<(HTMLLIElement | null)[]>([])
   const [on, setOn] = useState<number | null>(null)
-  const leave = useCallback(() => setOn(null), [])
+  const [risen, setRisen] = useState(false)
+  const st = useRef<Hov>({
+    mouse: { x: 0, y: 0 }, cache: { x: 0, y: 0 }, dir: { x: 0, y: 0 }, active: -1, first: true, raf: 0,
+    tx: { previous: 0, current: 0 }, ty: { previous: 0, current: 0 },
+    rotation: { previous: 0, current: 0 }, brightness: { previous: 1, current: 1 },
+  })
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+  const canFollow = () => matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  // the pointer, wherever it is (menuItem.js tracks it on the window)
+  useEffect(() => {
+    const move = (e: MouseEvent) => { st.current.mouse = { x: e.clientX, y: e.clientY } }
+    addEventListener('mousemove', move)
+    return () => { removeEventListener('mousemove', move); cancelAnimationFrame(st.current.raf) }
+  }, [])
+
+  // the words rise in the first time the list comes into view (menu.js showMenuItems)
+  useEffect(() => {
+    const el = list.current
+    if (!el || still() || typeof IntersectionObserver === 'undefined') { setRisen(true); return }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setRisen(true); io.disconnect() } }, { threshold: 0.2 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  const parts = (i: number) => {
+    const li = items.current[i]
+    const reveal = li?.querySelector<HTMLElement>('.hiw-reveal') || null
+    const inner = li?.querySelector<HTMLElement>('.hiw-reveal-in') || null
+    const img = li?.querySelector<HTMLElement>('.hiw-reveal-img') || null
+    const video = li?.querySelector<HTMLVideoElement>('video') || null
+    return { li, reveal, inner, img, video }
+  }
+  // slide an element from where it is now to `to` (GSAP's .to(): starts from the current position)
+  const slide = (el: HTMLElement, from: string | null, to: string) => {
+    const start = from ?? getComputedStyle(el).transform
+    el.getAnimations().forEach(a => a.cancel())
+    return el.animate([{ transform: start === 'none' ? 'translateX(0)' : start }, { transform: to }],
+      { duration: 200, easing: SINE_OUT, fill: 'forwards' })
+  }
+
+  const showImage = (i: number) => {
+    const { li, reveal, inner, img, video } = parts(i)
+    if (!li || !reveal || !inner || !img) return
+    reveal.style.opacity = '1'
+    li.style.zIndex = String(TOPICS.length)
+    if (video) { if (!still()) { video.currentTime = 0; video.play().catch(() => {}) } }
+    if (still()) { inner.getAnimations().forEach(a => a.cancel()); img.getAnimations().forEach(a => a.cancel()); return }
+    const left = st.current.dir.x < 0
+    slide(inner, left ? 'translateX(-100%)' : 'translateX(100%)', 'translateX(0%)')
+    slide(img, left ? 'translateX(100%)' : 'translateX(-100%)', 'translateX(0%)')
+  }
+  const hideImage = (i: number) => {
+    const { li, reveal, inner, img, video } = parts(i)
+    if (!li || !reveal || !inner || !img) return
+    li.style.zIndex = '1'
+    const done = () => { reveal.style.opacity = '0'; video?.pause() }
+    if (still()) { done(); return }
+    const left = st.current.dir.x < 0
+    slide(inner, null, left ? 'translateX(100%)' : 'translateX(-100%)')
+    slide(img, null, left ? 'translateX(-100%)' : 'translateX(100%)').onfinish = done
+  }
+
+  // one frame of menuItem.js render(): the clip's centre eases towards the pointer; speed sets tilt and brightness
+  const render = () => {
+    const s = st.current
+    s.raf = 0
+    const { li, reveal } = parts(s.active)
+    if (!li || !reveal) return
+    const el = li.getBoundingClientRect() // every frame, so scrolling while pointing keeps it under the pointer
+    const mouseDistanceX = clamp(Math.abs(s.cache.x - s.mouse.x), 0, 100)
+    s.dir = { x: s.cache.x - s.mouse.x, y: s.cache.y - s.mouse.y }
+    s.cache = { x: s.mouse.x, y: s.mouse.y }
+    const calm = s.first || still()
+    s.tx.current = Math.abs(s.mouse.x - el.left) - reveal.offsetWidth / 2
+    s.ty.current = Math.abs(s.mouse.y - el.top) - reveal.offsetHeight / 2
+    s.rotation.current = calm ? 0 : mapRange(mouseDistanceX, 0, 100, 0, s.dir.x < 0 ? 60 : -60)
+    s.brightness.current = calm ? 1 : mapRange(mouseDistanceX, 0, 100, 1, 4)
+    for (const k of ['tx', 'ty', 'rotation', 'brightness'] as const) {
+      const p = s[k]
+      p.previous = calm ? p.current : lerp(p.previous, p.current, EASE_AMT)
+    }
+    reveal.style.transform = `translate3d(${s.tx.previous}px, ${s.ty.previous}px, 0) rotate(${s.rotation.previous}deg)`
+    reveal.style.filter = `brightness(${s.brightness.previous})`
+    s.first = false
+    s.raf = requestAnimationFrame(render)
+  }
+
+  const enter = (i: number, e: React.MouseEvent) => {
+    setOn(i)
+    if (!canFollow()) return
+    const s = st.current
+    s.mouse = { x: e.clientX, y: e.clientY }
+    if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0 }
+    s.active = i
+    showImage(i)
+    s.first = true
+    s.raf = requestAnimationFrame(render)
+  }
+  const leave = (i: number) => {
+    setOn(cur => (cur === i ? null : cur))
+    if (!canFollow()) return
+    const s = st.current
+    if (s.active === i && s.raf) { cancelAnimationFrame(s.raf); s.raf = 0 }
+    hideImage(i)
+  }
+
   return (
     <section className="abk-topics" aria-label="How I work">
-      <ul className={'abk-tl abk-wrap' + (on !== null ? ' hov' : '')} onMouseLeave={leave}>
+      <ul ref={list} className={'hiw-list abk-wrap' + (risen ? '' : ' pre') + (on !== null ? ' hov' : '')}>
         {TOPICS.map((p, i) => (
-          <li key={p.t} className={'abk-tp' + (on === i ? ' on' : '')} tabIndex={0}
-            onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} onBlur={leave}>
-            {p.video
-              ? <TopicClip src={V3 + p.video} poster={V3 + p.src} on={on === i} />
-              : <img src={V3 + p.src} alt="" aria-hidden="true" />}
-            {p.t}{i < TOPICS.length - 1 ? ',' : ''}
+          <li key={p.t} ref={el => { items.current[i] = el }} className={'hiw-item' + (on === i ? ' on' : '')}
+            onMouseEnter={e => enter(i, e)} onMouseLeave={() => leave(i)}>
+            <span className="hiw-text"><span className="hiw-inner" style={{ '--d': `${(i * 0.06).toFixed(2)}s` } as React.CSSProperties}>{p.t}</span></span>
+            <div className="hiw-reveal" aria-hidden="true">
+              <div className="hiw-reveal-in">
+                <div className="hiw-reveal-img">
+                  <video src={V3 + p.video} poster={V3 + p.src} muted loop playsInline preload="auto" />
+                </div>
+              </div>
+            </div>
           </li>
         ))}
       </ul>

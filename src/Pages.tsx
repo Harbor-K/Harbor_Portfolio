@@ -32,6 +32,9 @@ import { SiteHeader, VoiceAssistant } from './App'
 //    in from the side the pointer came from (the frame and the picture inside it move in opposite directions, 0.2s,
 //    sine out); leaving slides it out the other way. As in the demo, each word's hover area is its whole row, and the
 //    32px between words is split into the rows (16px above and below), so there is no gap that drops the hover.
+//    Dec 2 (Harbor: "moving left cuts the picture off; make the left work like the right"): the 248px indent is now
+//    inside each row instead of around the list, so a row's hover area reaches the column's left edge as well as its
+//    right edge, and the clip keeps following the pointer to the left of a word instead of sliding away.
 //    The words rise in one after another the first time the section comes into view (the demo's load animation: 1.2s,
 //    expo out, 0.06s apart). Not copied from the demo: its custom cursor, smooth scroll, counters and sub-lines.
 //    Clips: Harbor's six (320×400, muted, 2.5–7s), each from its first frame every time its word is pointed at.
@@ -125,8 +128,8 @@ const AB_CSS = `
 
 /* ---- 4. How I work (Figma 1151:536; hover from Codrops' Rapid Image Hover Menu) ---- */
 .hb .abk-topics { padding: 208px 0 144px; overflow-x: clip; }
-.hb .hiw-list { margin: 0 auto; padding: 0 0 0 min(248px, 17.2%); list-style: none; display: flex; flex-direction: column; }
-.hb .hiw-item { position: relative; z-index: 1; margin: 0; padding: 16px 0; }
+.hb .hiw-list { margin: 0 auto; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.hb .hiw-item { position: relative; z-index: 1; margin: 0; padding: 16px 0 16px min(248px, 17.25%); }
 .hb .hiw-text { display: block; width: max-content; overflow: hidden; }
 .hb .hiw-inner { display: block; font-family: ${SERIF}; font-size: 64px; font-weight: 400; line-height: 72px; letter-spacing: -0.02em;
   white-space: nowrap; color: #0F0F0F; cursor: default; transition: transform 1.2s cubic-bezier(.16,1,.3,1) var(--d, 0s); }
@@ -159,7 +162,6 @@ const AB_CSS = `
   .hb .abk-card { width: 240px; }
   .hb .abk-card img { width: 240px; height: 300px; }
   .hb .abk-topics { padding: 152px 0 88px; }
-  .hb .hiw-list { padding-left: 0; }
   .hb .hiw-item { padding: 8px 0; }
   .hb .hiw-inner { font-size: 36px; line-height: 44px; }
 }

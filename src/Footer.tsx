@@ -26,6 +26,15 @@ import { RESUME_URL, RESUME_FILE, downloadResume } from './resumeLink'
 //   The top row grows to fit this column (the link columns stay at the top).
 // - Bottom row (48px): a 1px rgba(250,250,250,.16) line inside its top, 24px padding, then "© 2026 Harbor (Jihyun) Kim.
 //   All rights reserved." on the left and "Back to top ↑" on the right, 16/24 #8C8C8C.
+// - Analytics note (Dec 20, Harbor, from another designer's portfolio: "put this at the bottom of every page"): 16px under
+//   the bottom row, 16/24 #8C8C8C, up to 864px wide: the site uses Microsoft Clarity and Google Analytics (both load on
+//   harborkim.com, siteMeta.ts) through cookies, heatmaps and session recordings, with links to the Microsoft Privacy
+//   Statement and Google's "How Google uses data when you use our partners' sites or apps" page. Clarity's docs
+//   recommend a footer disclosure that links to the Microsoft Privacy Statement; Google Analytics' terms ask sites to
+//   disclose its use, for example with that Google link. Being in the footer, it shows on every page.
+//   Both links name English explicitly (Harbor, Dec 20: the site is for her job search abroad, so they must open in
+//   English): Microsoft's address carries /en-us/, Google's carries ?hl=en. Without that, each site picks the visitor's
+//   language, so they opened in Korean for her.
 // Lines are drawn inside boxes (inset shadows), like Figma's inside strokes, so no line adds to a size.
 // Interactions: links and the logo brighten on hover; the logo and "Home" go to the top of the main page;
 // "Resume" downloads her CV PDF straight away, like the header's Resume button (Nov 21; before: opened it on Google Drive —
@@ -39,6 +48,11 @@ const F = {
   email: `mailto:${MAIL}`,
   cal: 'https://cal.com/harbor-kim-wqsmkt/30min',
   resume: RESUME_URL,
+}
+// the analytics note's links, always in English
+const PRIVACY = {
+  microsoft: 'https://www.microsoft.com/en-us/privacy/privacystatement',
+  google: 'https://policies.google.com/technologies/partner-sites?hl=en',
 }
 const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const SERIF = '"Newsreader", Georgia, "Times New Roman", serif'
@@ -111,6 +125,12 @@ footer.ft { position: relative; display: flex; justify-content: center; padding:
 .ft .ft-top-btn .ar { display: inline-block; transition: transform .25s cubic-bezier(.22,1,.36,1); }
 .ft .ft-top-btn:hover { color: #FAFAFA; }
 .ft .ft-top-btn:hover .ar { transform: translateY(-3px); }
+
+/* analytics note (Dec 20): 16px under the bottom row */
+.ft .ft-legal { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.ft .ft-note { margin: 0; max-width: 864px; font-family: ${SANS}; font-size: 16px; font-weight: 400; line-height: 24px; letter-spacing: 0; color: #8C8C8C; }
+.ft .ft-note a { color: #8C8C8C; text-decoration: underline; text-underline-offset: 3px; transition: color .2s ease; }
+.ft .ft-note a:hover, .ft .ft-note a:focus-visible { color: #FAFAFA; }
 
 @media (max-width: 900px) {
   footer.ft { padding: 64px 0 32px; }
@@ -214,9 +234,16 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <div className="ft-bottom">
-          <p className="ft-copy">© 2026 Harbor (Jihyun) Kim. All rights reserved.</p>
-          <button type="button" className="ft-top-btn" onClick={toTop}>Back to top <span className="ar" aria-hidden="true">↑</span></button>
+        <div className="ft-legal">
+          <div className="ft-bottom">
+            <p className="ft-copy">© 2026 Harbor (Jihyun) Kim. All rights reserved.</p>
+            <button type="button" className="ft-top-btn" onClick={toTop}>Back to top <span className="ar" aria-hidden="true">↑</span></button>
+          </div>
+          <p className="ft-note">
+            This site uses Microsoft Clarity and Google Analytics to see how visitors use its pages, through cookies, heatmaps and session recordings.{' '}
+            <a href={PRIVACY.microsoft} target="_blank" rel="noreferrer" hrefLang="en">Microsoft Privacy Statement</a>{' · '}
+            <a href={PRIVACY.google} target="_blank" rel="noreferrer" hrefLang="en">How Google uses data</a>
+          </p>
         </div>
       </div>
     </footer>

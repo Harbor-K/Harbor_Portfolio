@@ -24,7 +24,7 @@ import { RESUME_URL, RESUME_FILE, downloadResume } from './resumeLink'
 //   • 32px; her local time, live, two lines 16/24 #8C8C8C: "Seoul 04:26:35 PM" (v107, Harbor: Seoul, not Geoje) and
 //     "Tuesday, Nov 10, 2026 (GMT +09)" (Asia/Seoul, whatever the visitor's own time zone).
 //   The top row grows to fit this column (the link columns stay at the top).
-// - Bottom row (48px): a 1px rgba(250,250,250,.16) line inside its top, 24px padding, then "© 2026 Harbor (Jihyun) Kim.
+// - Bottom row (48px): a 1px rgba(250,250,250,.16) line inside its top, 24px padding, then "© 2027 Harbor (Jihyun) Kim.
 //   All rights reserved." on the left and "Back to top ↑" on the right, 16/24 #8C8C8C.
 // - Analytics note (Dec 20, Harbor, from another designer's portfolio: "put this at the bottom of every page"): 16px under
 //   the bottom row, 16/24 #8C8C8C, up to 864px wide: the site uses Microsoft Clarity and Google Analytics (both load on
@@ -236,7 +236,7 @@ export function Footer() {
         </div>
         <div className="ft-legal">
           <div className="ft-bottom">
-            <p className="ft-copy">© 2026 Harbor (Jihyun) Kim. All rights reserved.</p>
+            <p className="ft-copy">© 2027 Harbor (Jihyun) Kim. All rights reserved.</p>
             <button type="button" className="ft-top-btn" onClick={toTop}>Back to top <span className="ar" aria-hidden="true">↑</span></button>
           </div>
           <p className="ft-note">
@@ -249,3 +249,4 @@ export function Footer() {
     </footer>
   )
 }
+
